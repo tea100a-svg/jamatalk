@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#ffe9f1" />
+<title>자매톡 · 우리 자매들의 수다방</title>
+<style>
+  :root{
+    --pink-50:#fff7fa;
+    --pink-100:#ffe9f1;
+    --pink-150:#ffdcea;
+    --pink-200:#ffc9dd;
+    --pink-300:#ffa8c8;
+    --pink-400:#ff86b1;
+    --pink-500:#f4699b;
+    --pink-600:#d94e83;
+    --ink:#4a3742;
+    --ink-soft:#7d6672;
+    --ink-faint:#a795a0;
+    --line:#f7dfe8;
+    --white:#ffffff;
+    --ok:#3fbf84;
+    --warn:#e8b23c;
+    --bad:#e4667a;
+    --shadow-sm:0 2px 8px rgba(214,120,155,.10);
+    --shadow-md:0 10px 30px rgba(214,120,155,.16);
+    --shadow-lg:0 24px 60px rgba(198,102,138,.20);
+    --r-lg:22px;
+    --r-md:16px;
+    --r-sm:12px;
+    --sidebar-w:318px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 620px at 8% -8%, #ffe4ef 0%, rgba(255,228,239,0) 62%),
+      radial-gradient(900px 560px at 100% 0%, #fff0f6 0%, rgba(255,240,246,0) 55%),
+      linear-gradient(180deg,#fffafc 0%, #fff3f8 100%);
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button,input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  .hidden{display:none !important}
+
+  /* ---------- 공통 ---------- */
+  .logo{
+    display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.4px;
+  }
+  .logo .mark{
+    width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:19px;
+    background:linear-gradient(140deg,#ffb3ce,#ff86b1);
+    box-shadow:0 6px 16px rgba(255,134,177,.42);
+  }
+  .logo .name{font-size:20px}
+  .logo .name em{font-style:normal;color:var(--pink-500)}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;
+    background:var(--pink-100);color:var(--pink-600);transition:.16s ease;white-space:nowrap;
+  }
+  .btn:hover{background:var(--pink-150)}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{
+    background:linear-gradient(135deg,#ff9ec4,#f4699b);color:#fff;
+    box-shadow:0 8px 18px rgba(244,105,155,.32);
+  }
+  .btn.primary:hover{filter:brightness(1.03)}
+  .btn.ghost{background:transparent;color:var(--ink-soft)}
+  .btn.ghost:hover{background:var(--pink-50)}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+  .field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+  .field label{font-size:13px;font-weight:700;color:var(--ink-soft)}
+  .field input{
+    width:100%;padding:13px 14px;border-radius:13px;border:1.5px solid var(--line);
+    background:#fff;outline:none;transition:.16s ease;font-size:15px;
+  }
+  .field input::placeholder{color:#c8b6c0}
+  .field input:focus{border-color:var(--pink-300);box-shadow:0 0 0 4px rgba(255,168,200,.22)}
+
+  .note{
+    font-size:12.5px;line-height:1.55;color:var(--ink-faint);
+  }
+  .alert{
+    border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin-bottom:12px;
+    background:#fff4f6;color:#b6405e;border:1px solid #ffd7e1;
+  }
+  .alert.ok{background:#f1fbf5;color:#2f7d59;border-color:#cdeedb}
+  .alert.info{background:#fff9ec;color:#8a6a21;border-color:#ffecc4}
+
+  /* ---------- 로그인 화면 ---------- */
+  #authScreen{
+    height:100%;display:grid;place-items:center;padding:22px;overflow:auto;
+  }
+  .auth-card{
+    width:100%;max-width:430px;background:rgba(255,255,255,.94);
+    border:1px solid #ffe4ee;border-radius:26px;padding:30px 28px 24px;
+    box-shadow:var(--shadow-lg);backdrop-filter:blur(8px);
+  }
+  .auth-hero{text-align:center;margin-bottom:22px}
+  .auth-hero .logo{justify-content:center;margin-bottom:12px}
+  .auth-hero p{margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.6}
+  .auth-hero .piggies{font-size:22px;letter-spacing:4px;margin-bottom:8px}
+
+  .tabs{display:flex;gap:6px;background:var(--pink-50);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:20px}
+  .tabs button{flex:1;padding:10px;border-radius:10px;font-weight:800;font-size:14px;color:var(--ink-soft)}
+  .tabs button.on{background:#fff;color:var(--pink-600);box-shadow:var(--shadow-sm)}
+
+  .auth-foot{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .linkbtn{font-size:12.5px;font-weight:700;color:var(--pink-500);text-decoration:underline;text-underline-offset:3px}
+  .credit{margin-top:18px;text-align:center;font-size:11.5px;color:#c2b0ba;line-height:1.6}
+
+  /* ---------- 앱 화면 ---------- */
+  #appScreen{height:100%;display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);overflow:hidden}
+
+  /* 사이드바 */
+  .sidebar{
+    display:flex;flex-direction:column;min-height:0;
+    background:rgba(255,255,255,.82);border-right:1px solid var(--line);
+    backdrop-filter:blur(10px);
+  }
+  .sidebar-head{padding:20px 20px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .sidebar-scroll{flex:1;min-height:0;overflow-y:auto;padding:0 14px 16px}
+  .sidebar-foot{padding:12px 14px 14px;border-top:1px solid var(--line);display:flex;gap:8px}
+
+  .me-card{
+    display:flex;align-items:center;gap:11px;padding:12px;border-radius:16px;
+    background:linear-gradient(135deg,#fff2f7,#ffe6f0);border:1px solid #ffe0ec;margin-bottom:16px;
+  }
+  .me-card .meta{min-width:0;flex:1}
+  .me-card .meta b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .me-card .meta span{font-size:11.5px;color:var(--ink-faint);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .icon-btn{
+    width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px;
+    background:#fff;border:1px solid var(--line);color:var(--ink-soft);flex:none;
+  }
+  .icon-btn:hover{background:var(--pink-50);color:var(--pink-600)}
+
+  .sec-title{
+    font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+    color:var(--ink-faint);margin:6px 8px 8px;display:flex;align-items:center;justify-content:space-between;
+  }
+  .sec-title .cnt{font-weight:800;color:var(--pink-400);letter-spacing:0}
+
+  .room-item{
+    width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;
+    text-align:left;transition:.15s ease;margin-bottom:4px;border:1px solid transparent;
+  }
+  .room-item:hover{background:var(--pink-50)}
+  .room-item.on{background:linear-gradient(135deg,#fff1f6,#ffe4ee);border-color:#ffd3e4;box-shadow:var(--shadow-sm)}
+  .room-item .ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font-size:16px;flex:none}
+  .room-item .txt{min-width:0;flex:1}
+  .room-item .txt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .room-item .txt span{font-size:11.5px;color:var(--ink-faint)}
+
+  .member{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px}
+  .member:hover{background:var(--pink-50)}
+  .member .txt{min-width:0;flex:1}
+  .member .txt b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .member .txt span{font-size:11px;color:var(--ink-faint)}
+  .badge{
+    font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;
+    background:#fff3d9;color:#a97a12;border:1px solid #ffe6b0;white-space:nowrap;
+  }
+  .badge.me{background:var(--pink-100);color:var(--pink-600);border-color:#ffd6e5}
+
+  .avatar{
+    width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    font-weight:800;font-size:14px;color:#fff;flex:none;user-select:none;
+    box-shadow:0 3px 8px rgba(180,110,140,.18);
+  }
+  .avatar.sm{width:32px;height:32px;font-size:12px}
+  .avatar.lg{width:46px;height:46px;font-size:17px}
+
+  .empty-hint{
+    margin:8px 6px;padding:12px;border-radius:12px;border:1px dashed #ffd6e4;
+    background:#fffafc;font-size:12.5px;line-height:1.6;color:var(--ink-soft);
+  }
+
+  /* 채팅 영역 */
+  .chat{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+  .chat-head{
+    display:flex;align-items:center;gap:10px;padding:14px 22px;
+    background:rgba(255,255,255,.86);border-bottom:1px solid var(--line);backdrop-filter:blur(10px);
+    min-height:66px;
+  }
+  .chat-head .title{min-width:0;flex:1}
+  .chat-head .title b{display:block;font-size:16.5px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chat-head .title span{font-size:12px;color:var(--ink-faint)}
+  .status{
+    display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;
+    padding:5px 10px;border-radius:999px;background:#f4fbf7;color:#2f7d59;border:1px solid #d6f0e2;white-space:nowrap;
+  }
+  .status .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(63,191,132,.16)}
+  .status.wait{background:#fff9ec;color:#8a6a21;border-color:#ffecc4}
+  .status.wait .dot{background:var(--warn);box-shadow:0 0 0 3px rgba(232,178,60,.18)}
+  .status.off{background:#fff4f6;color:#b6405e;border-color:#ffd7e1}
+  .status.off .dot{background:var(--bad);box-shadow:0 0 0 3px rgba(228,102,122,.16)}
+  .mobile-only{display:none}
+
+  .messages{
+    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:18px 22px 8px;
+    display:flex;flex-direction:column;gap:2px;scroll-behavior:smooth;
+  }
+  .day-divider{display:flex;justify-content:center;margin:12px 0}
+  .day-divider span{
+    font-size:11.5px;font-weight:700;color:#a98e9b;background:rgba(255,255,255,.9);
+    border:1px solid var(--line);padding:5px 13px;border-radius:999px;box-shadow:var(--shadow-sm);
+  }
+  .row{display:flex;gap:8px;margin:3px 0;align-items:flex-end;max-width:100%}
+  .row.cont{margin-top:1px}
+  .row.mine{flex-direction:row-reverse}
+  .row .body{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:min(72%,620px)}
+  .row.mine .body{align-items:flex-end}
+  .row .who{font-size:11.5px;font-weight:700;color:var(--ink-soft);margin-left:2px}
+  .row .line{display:flex;align-items:flex-end;gap:7px;min-width:0;max-width:100%}
+  .row.mine .line{flex-direction:row-reverse}
+  .bubble{
+    padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.55;
+    white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
+    background:#fff;border:1px solid #ffe4ee;box-shadow:var(--shadow-sm);color:#40303a;
+  }
+  .row:not(.mine) .bubble{border-top-left-radius:6px}
+  .row.cont:not(.mine) .bubble{border-top-left-radius:16px}
+  .row.mine .bubble{
+    background:linear-gradient(135deg,#ffa2c6,#f4699b);color:#fff;border:0;
+    border-top-right-radius:6px;box-shadow:0 6px 16px rgba(244,105,155,.26);
+  }
+  .row.mine.cont .bubble{border-top-right-radius:16px}
+  .bubble a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+  .row:not(.mine) .bubble a{color:var(--pink-600)}
+  .stamp{font-size:10.5px;color:#bdaab4;white-space:nowrap;padding-bottom:2px}
+  .spacer{flex:1}
+
+  .composer{
+    padding:12px 18px calc(14px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.9);border-top:1px solid var(--line);backdrop-filter:blur(10px);
+  }
+  .composer-inner{
+    display:flex;align-items:flex-end;gap:10px;background:#fff;border:1.5px solid var(--line);
+    border-radius:20px;padding:8px 8px 8px 16px;box-shadow:var(--shadow-sm);transition:.16s ease;
+  }
+  .composer-inner:focus-within{border-color:var(--pink-300);box-shadow:0 0 0 4px rgba(255,168,200,.18)}
+  #msgInput{
+    flex:1;min-width:0;border:0;outline:none;resize:none;background:transparent;
+    font-size:15px;line-height:1.5;max-height:132px;padding:8px 0;
+  }
+  #msgInput::placeholder{color:#c8b6c0}
+  #sendBtn{
+    width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;
+    background:linear-gradient(135deg,#ff9ec4,#f4699b);color:#fff;font-size:17px;
+    box-shadow:0 8px 18px rgba(244,105,155,.34);transition:.16s ease;
+  }
+  #sendBtn:hover{filter:brightness(1.04)}
+  #sendBtn:active{transform:scale(.94)}
+  #sendBtn:disabled{opacity:.45;box-shadow:none}
+  .composer-hint{font-size:11px;color:#c2b0ba;margin:8px 4px 0;display:flex;justify-content:space-between;gap:10px}
+
+  /* 드로어(모바일) */
+  .drawer-backdrop{
+    position:fixed;inset:0;background:rgba(74,55,66,.34);backdrop-filter:blur(2px);
+    opacity:0;pointer-events:none;transition:.2s ease;z-index:40;
+  }
+  body.drawer-open .drawer-backdrop{opacity:1;pointer-events:auto}
+
+  /* 모달 */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(74,55,66,.38);backdrop-filter:blur(3px);
+    display:grid;place-items:center;padding:20px;z-index:60;
+  }
+  .modal{
+    width:100%;max-width:420px;background:#fff;border-radius:22px;padding:24px;
+    box-shadow:var(--shadow-lg);border:1px solid #ffe4ee;max-height:86vh;overflow:auto;
+  }
+  .modal h3{margin:0 0 6px;font-size:17px}
+  .modal p.sub{margin:0 0 18px;font-size:12.5px;color:var(--ink-faint);line-height:1.6}
+  .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+
+  /* 스크롤바 */
+  .messages::-webkit-scrollbar,.sidebar-scroll::-webkit-scrollbar,.modal::-webkit-scrollbar{width:8px}
+  .messages::-webkit-scrollbar-thumb,.sidebar-scroll::-webkit-scrollbar-thumb,.modal::-webkit-scrollbar-thumb{
+    background:#ffd7e5;border-radius:999px;border:2px solid transparent;background-clip:content-box;
+  }
+  .messages::-webkit-scrollbar-track,.sidebar-scroll::-webkit-scrollbar-track{background:transparent}
+
+  /* ---------- 반응형 ---------- */
+  @media (max-width:900px){
+    :root{--sidebar-w:286px}
+  }
+  @media (max-width:780px){
+    #appScreen{grid-template-columns:minmax(0,1fr)}
+    .sidebar{
+      position:fixed;top:0;left:0;bottom:0;width:min(86vw,330px);z-index:50;
+      transform:translateX(-102%);transition:transform .24s cubic-bezier(.3,.8,.3,1);
+      box-shadow:var(--shadow-lg);border-right:1px solid var(--line);
+    }
+    body.drawer-open .sidebar{transform:translateX(0)}
+    .mobile-only{display:inline-grid}
+    .chat-head{padding:12px 14px;min-height:60px;gap:8px}
+    .chat-head .title b{font-size:15.5px}
+    .chat-head .title span{font-size:11px}
+    .messages{padding:14px 12px 6px}
+    .row .body{max-width:84%}
+    .bubble{font-size:14px;padding:9px 13px}
+    .composer{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+    .composer-inner{padding:6px 6px 6px 14px;border-radius:18px}
+    #msgInput{font-size:15px}
+    #sendBtn{width:40px;height:40px}
+    .composer-hint{display:none}
+    .status{padding:5px 8px;font-size:10.5px}
+    .status span.lbl{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .auth-card{padding:24px 20px 20px;border-radius:22px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 로그인 / 회원가입 ================= -->
+<section id="authScreen">
+  <div class="auth-card">
+    <div class="auth-hero">
+      <div class="logo">
+        <span class="mark">💗</span>
+        <span class="name">자매<em>톡</em></span>
+      </div>
+      <p>오빠와 다섯 자매가 모이는 수다방<br/>쪼코 · 애플 · 도담 · 호두, 다 들어와!</p>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button id="tabLogin" class="on" role="tab" aria-selected="true">로그인</button>
+      <button id="tabSignup" role="tab" aria-selected="false">회원가입</button>
+    </div>
+
+    <div id="authAlert" class="alert hidden"></div>
+
+    <form id="authForm" autocomplete="on" novalidate>
+      <div class="field">
+        <label for="email">이메일</label>
+        <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+      </div>
+      <div class="field">
+        <label for="password">비밀번호</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="6자 이상" required />
+      </div>
+      <div class="field hidden" id="nameField">
+        <label for="displayName">표시 이름 (자매톡에 보일 이름)</label>
+        <input id="displayName" type="text" autocomplete="nickname" placeholder="예: 쪼코파이" maxlength="24" />
+      </div>
+      <button id="authSubmit" class="btn primary" type="submit" style="width:100%;padding:14px;font-size:15px">로그인</button>
+    </form>
+
+    <div class="auth-foot">
+      <span class="note" id="authHint">계정이 없으면 회원가입 탭에서 만들어요.</span>
+      <button class="linkbtn" id="openSettingsBtn">연결 설정</button>
+    </div>
+
+    <div class="credit">
+      Supabase 실시간 메신저 · 쪼코파이가 만들었어 💗<br/>
+      <span id="authConn" class="note"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 앱 ================= -->
+<section id="appScreen" class="hidden">
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="logo">
+        <span class="mark">💗</span>
+        <span class="name">자매<em>톡</em></span>
+      </div>
+      <button class="icon-btn mobile-only" id="closeDrawerBtn" title="닫기" aria-label="사이드바 닫기">✕</button>
+    </div>
+
+    <div class="sidebar-scroll">
+      <div class="me-card">
+        <div class="avatar" id="myAvatar">나</div>
+        <div class="meta">
+          <b id="myName">불러오는 중…</b>
+          <span id="myEmail"></span>
+        </div>
+        <button class="icon-btn" id="editNameBtn" title="닉네임 변경" aria-label="닉네임 변경">✏️</button>
+      </div>
+
+      <div class="sec-title"><span>채팅방</span><span class="cnt" id="roomCount"></span></div>
+      <div id="roomList"></div>
+      <div id="roomEmpty" class="empty-hint hidden">
+        아직 참여한 방이 없어요.<br/>아래 <b>자매톡 방 참여하기</b>를 눌러 들어와 주세요.
+      </div>
+      <button class="btn" id="joinRoomBtn" style="width:100%;margin-top:10px" >➕ 자매톡 방 참여하기</button>
+
+      <div class="sec-title" style="margin-top:18px"><span>함께 있는 자매</span><span class="cnt" id="memberCount"></span></div>
+      <div id="memberList"></div>
+      <div id="memberEmpty" class="empty-hint hidden">방을 고르면 멤버가 보여요.</div>
+    </div>
+
+    <div class="sidebar-foot">
+      <button class="btn ghost" id="settingsBtn2" style="flex:1">⚙️ 연결 설정</button>
+      <button class="btn ghost" id="logoutBtn" style="flex:1">로그아웃</button>
+    </div>
+  </aside>
+
+  <main class="chat">
+    <header class="chat-head">
+      <button class="icon-btn mobile-only" id="openDrawerBtn" title="멤버 보기" aria-label="멤버 보기">☰</button>
+      <div class="title">
+        <b id="roomTitle">자매톡</b>
+        <span id="roomSub">자매들이 모이는 방</span>
+      </div>
+      <div class="status wait" id="connStatus"><span class="dot"></span><span class="lbl">연결 중…</span></div>
+    </header>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="composer">
+      <div class="composer-inner">
+        <textarea id="msgInput" rows="1" placeholder="자매들에게 한마디… (Enter 전송 / Shift+Enter 줄바꿈)" disabled></textarea>
+        <button id="sendBtn" title="전송" aria-label="전송" disabled>➤</button>
+      </div>
+      <div class="composer-hint"><span>Enter 전송 · Shift+Enter 줄바꿈</span><span id="charHint"></span></div>
+    </div>
+  </main>
+</section>
+
+<!-- ================= 연결 설정 모달 ================= -->
+<div class="modal-backdrop hidden" id="settingsModal">
+  <div class="modal">
+    <h3>⚙️ 연결 설정</h3>
+    <p class="sub">Supabase 프로젝트 주소와 <b>publishable(anon) 공개키</b>예요. 여기서 바꾸면 이 브라우저에만 저장돼요. 비밀키(sb_secret_…)는 절대 넣지 마세요.</p>
+    <div class="field">
+      <label for="cfgUrl">프로젝트 URL</label>
+      <input id="cfgUrl" type="url" placeholder="https://xxxx.supabase.co" />
+    </div>
+    <div class="field">
+      <label for="cfgKey">Publishable key</label>
+      <input id="cfgKey" type="text" placeholder="sb_publishable_…" spellcheck="false" />
+    </div>
+    <div id="settingsAlert" class="alert hidden"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="cfgResetBtn">기본값으로</button>
+      <button class="btn" id="cfgCancelBtn">닫기</button>
+      <button class="btn primary" id="cfgSaveBtn">저장 후 새로고침</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 닉네임 변경 모달 ================= -->
+<div class="modal-backdrop hidden" id="nameModal">
+  <div class="modal">
+    <h3>✏️ 닉네임 변경</h3>
+    <p class="sub">자매톡에서 보일 이름이에요.</p>
+    <div class="field">
+      <label for="newName">새 이름</label>
+      <input id="newName" type="text" maxlength="24" placeholder="예: 쪼코파이" />
+    </div>
+    <div id="nameAlert" class="alert hidden"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="nameCancelBtn">취소</button>
+      <button class="btn primary" id="nameSaveBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"
+        onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';document.head.appendChild(s);"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     설정 (공개키만 사용 — 비밀키는 절대 넣지 않습니다)
+     ========================================================= */
+  var DEFAULT_URL = 'https://yqqwwoablpiuopmwxvfb.supabase.co';
+  var DEFAULT_KEY = 'sb_publishable_Q4voGfo3iKjIaf4hWpvarQ_feyYUnkZ';
+  var ROOM_NAME = '자매톡';
+  var CFG_KEY = 'jamatalk.cfg.v1';
+  var LS_LAST_ROOM = 'jamatalk.lastRoom.v1';
+
+  function loadCfg() {
+    try {
+      var raw = localStorage.getItem(CFG_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && o.url && o.key) return { url: String(o.url).trim().replace(/\/+$/, ''), key: String(o.key).trim() };
+      }
+    } catch (e) {}
+    return { url: DEFAULT_URL, key: DEFAULT_KEY };
+  }
+  function saveCfg(url, key) {
+    try { localStorage.setItem(CFG_KEY, JSON.stringify({ url: url, key: key })); } catch (e) {}
+  }
+  var cfg = loadCfg();
+
+  /* =========================================================
+     DOM
+     ========================================================= */
+  var $ = function (id) { return document.getElementById(id); };
+  var authScreen = $('authScreen'), appScreen = $('appScreen');
+  var tabLogin = $('tabLogin'), tabSignup = $('tabSignup');
+  var authForm = $('authForm'), authAlert = $('authAlert'), authSubmit = $('authSubmit');
+  var emailEl = $('email'), pwEl = $('password'), nameEl = $('displayName'), nameField = $('nameField');
+  var myAvatar = $('myAvatar'), myName = $('myName'), myEmail = $('myEmail');
+  var roomList = $('roomList'), roomEmpty = $('roomEmpty'), roomCount = $('roomCount');
+  var memberList = $('memberList'), memberEmpty = $('memberEmpty'), memberCount = $('memberCount');
+  var roomTitle = $('roomTitle'), roomSub = $('roomSub'), connStatus = $('connStatus');
+  var messagesEl = $('messages'), msgInput = $('msgInput'), sendBtn = $('sendBtn');
+  var joinRoomBtn = $('joinRoomBtn');
+  var settingsModal = $('settingsModal'), nameModal = $('nameModal');
+
+  /* =========================================================
+     상태
+     ========================================================= */
+  var sb = null;
+  var session = null;
+  var me = { id: null, email: '', name: '' };
+  var rooms = [];          // [{id,name,role}]
+  var activeRoom = null;   // {id,name,role}
+  var members = [];        // [{user_id,role,name}]
+  var profiles = {};       // id -> display_name
+  var channel = null;
+  var seenIds = Object.create(null);
+  var lastRenderedDay = null;
+  var lastAuthor = null;
+  var nearBottom = true;
+  var authMode = 'login';
+  var bootError = '';
+  var previewMode = false;
+
+  /* =========================================================
+     유틸
+     ========================================================= */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function linkify(escaped) {
+    return escaped.replace(/(https?:\/\/[^\s<]+)/g, function (u) {
+      return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>';
+    });
+  }
+  var PALETTE = [
+    ['#ff8fb1', '#ffb3c9'], ['#f0a15f', '#f7c08a'], ['#7fb3e8', '#a9cdf3'],
+    ['#b09ae8', '#cdbdf3'], ['#5fc2a8', '#96dbc7'], ['#e88fa8', '#f5b9ca'],
+    ['#8fa8d8', '#b6c7ea'], ['#d99ad0', '#ecbde6'], ['#6fbf9a', '#a4dcbf']
+  ];
+  function colorFor(key) {
+    var s = String(key || '?'), h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973;
+    return PALETTE[h % PALETTE.length];
+  }
+  function initial(name, email) {
+    var n = String(name || '').trim();
+    if (n) return n.slice(0, 1);
+    var e = String(email || '').trim();
+    return e ? e.slice(0, 1).toUpperCase() : '?';
+  }
+  function avatarHtml(name, email, size, idKey) {
+    var c = colorFor(idKey || name || email);
+    return '<div class="avatar ' + (size || '') + '" style="background:linear-gradient(140deg,' + c[1] + ',' + c[0] + ')">' +
+      esc(initial(name, email)) + '</div>';
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function timeLabel(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var h = d.getHours(), m = d.getMinutes();
+    var ampm = h < 12 ? '오전' : '오후';
+    var hh = h % 12; if (hh === 0) hh = 12;
+    return ampm + ' ' + hh + ':' + pad2(m);
+  }
+  function dayKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function dayLabel(d) {
+    var today = new Date(), y = new Date(today.getTime() - 86400000);
+    if (dayKey(d) === dayKey(today)) return '오늘';
+    if (dayKey(d) === dayKey(y)) return '어제';
+    var w = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + w + '요일';
+  }
+  function showAlert(el, msg, kind) {
+    if (!el) return;
+    if (!msg) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+    el.className = 'alert' + (kind ? ' ' + kind : '');
+    el.innerHTML = msg;
+    el.classList.remove('hidden');
+  }
+  function setConn(state, label) {
+    connStatus.className = 'status ' + state;
+    connStatus.querySelector('.lbl').textContent = label;
+  }
+  function errText(err) {
+    if (!err) return '알 수 없는 오류';
+    var m = err.message || err.error_description || err.msg || String(err);
+    if (/Invalid API key/i.test(m)) return 'Supabase 키가 거부됐어요. ⚙️ 연결 설정에서 올바른 publishable key를 넣어 주세요.';
+    var perm = /permission denied for (?:table|relation) (?:public\.)?([a-zA-Z_]+)/.exec(m);
+    if (perm) return '‘' + perm[1] + '’ 테이블 권한이 아직 없어요. Supabase SQL Editor에서 supabase_setup.sql을 한 번 실행해 주세요.';
+    if (/row-level security|new row violates/i.test(m)) return '권한 규칙(RLS)에 막혔어요. supabase_setup.sql의 정책 부분을 실행해 주세요.';
+    if (/Invalid login credentials/i.test(m)) return '이메일이나 비밀번호가 맞지 않아요. (처음이면 회원가입 탭에서 만들어 주세요)';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '네트워크에 연결하지 못했어요. 인터넷 상태를 확인해 주세요.';
+    return m;
+  }
+
+  /* =========================================================
+     Supabase 초기화
+     ========================================================= */
+  function initClient() {
+    if (!window.supabase || !window.supabase.createClient) {
+      bootError = 'Supabase 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';
+      showAlert(authAlert, bootError);
+      authSubmit.disabled = true;
+      return false;
+    }
+    try {
+      sb = window.supabase.createClient(cfg.url, cfg.key, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      return true;
+    } catch (e) {
+      bootError = errText(e);
+      showAlert(authAlert, '연결 설정을 확인해 주세요: ' + esc(bootError));
+      return false;
+    }
+  }
+
+  /* =========================================================
+     로그인 / 회원가입
+     ========================================================= */
+  function setAuthMode(mode) {
+    authMode = mode;
+    var login = mode === 'login';
+    tabLogin.classList.toggle('on', login);
+    tabSignup.classList.toggle('on', !login);
+    tabLogin.setAttribute('aria-selected', String(login));
+    tabSignup.setAttribute('aria-selected', String(!login));
+    nameField.classList.toggle('hidden', login);
+    authSubmit.textContent = login ? '로그인' : '회원가입';
+    pwEl.setAttribute('autocomplete', login ? 'current-password' : 'new-password');
+    $('authHint').textContent = login ? '계정이 없으면 회원가입 탭에서 만들어요.' : '이메일 인증을 쓰는 프로젝트면 메일 확인 후 로그인돼요.';
+    showAlert(authAlert, '');
+  }
+  tabLogin.addEventListener('click', function () { setAuthMode('login'); });
+  tabSignup.addEventListener('click', function () { setAuthMode('signup'); });
+
+  authForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (!sb) { showAlert(authAlert, bootError || '아직 연결되지 않았어요.'); return; }
+    var email = emailEl.value.trim();
+    var pw = pwEl.value;
+    var dn = nameEl.value.trim();
+    if (!email || !pw) { showAlert(authAlert, '이메일과 비밀번호를 입력해 주세요.'); return; }
+    if (authMode === 'signup' && pw.length < 6) { showAlert(authAlert, '비밀번호는 6자 이상이어야 해요.'); return; }
+    if (authMode === 'signup' && !dn) { showAlert(authAlert, '자매톡에 보일 이름을 입력해 주세요.'); return; }
+
+    authSubmit.disabled = true;
+    authSubmit.textContent = authMode === 'login' ? '로그인 중…' : '가입 중…';
+    showAlert(authAlert, '');
+
+    var p = authMode === 'login'
+      ? sb.auth.signInWithPassword({ email: email, password: pw })
+      : sb.auth.signUp({ email: email, password: pw, options: { data: { display_name: dn } } });
+
+    p.then(function (res) {
+      if (res.error) throw res.error;
+      if (authMode === 'signup' && (!res.data || !res.data.session)) {
+        showAlert(authAlert, '가입은 됐어요! 이메일로 온 확인 링크를 누른 뒤 로그인해 주세요.', 'ok');
+        setAuthMode('login');
+        return;
+      }
+      // onAuthStateChange 가 화면을 넘겨줍니다.
+    }).catch(function (err) {
+      showAlert(authAlert, esc(errText(err)));
+    }).then(function () {
+      authSubmit.disabled = false;
+      authSubmit.textContent = authMode === 'login' ? '로그인' : '회원가입';
+    });
+  });
+
+  function signOut() {
+    if (!sb) return;
+    sb.auth.signOut().then(function () { location.reload(); });
+  }
+  $('logoutBtn').addEventListener('click', signOut);
+
+  /* =========================================================
+     세션 처리
+     ========================================================= */
+  function applySession(s) {
+    if (previewMode) return;   // #preview 화면은 네트워크 세션에 영향받지 않음
+    session = s;
+    if (!s || !s.user) {
+      appScreen.classList.add('hidden');
+      authScreen.classList.remove('hidden');
+      bodyDrawer(false);
+      return;
+    }
+    me.id = s.user.id;
+    me.email = s.user.email || '';
+    me.name = (s.user.user_metadata && (s.user.user_metadata.display_name || s.user.user_metadata.name)) || (me.email.split('@')[0] || '나');
+    authScreen.classList.add('hidden');
+    appScreen.classList.remove('hidden');
+    myAvatar.style.background = 'linear-gradient(140deg,' + colorFor(me.id)[1] + ',' + colorFor(me.id)[0] + ')';
+    myAvatar.textContent = initial(me.name, me.email);
+    myName.textContent = me.name;
+    myEmail.textContent = me.email;
+    boot();
+  }
+
+  function watchAuth() {
+    sb.auth.getSession().then(function (r) {
+      applySession(r.data ? r.data.session : null);
+    }).catch(function (e) {
+      showAlert(authAlert, esc(errText(e)));
+    });
+    sb.auth.onAuthStateChange(function (event, s) {
+      if (event === 'SIGNED_OUT') { applySession(null); return; }
+      if (event === 'SIGNED_IN' || event === 'USER_UPDATED' || event === 'TOKEN_REFRESHED') {
+        if (!session || !session.user || session.user.id !== (s && s.user && s.user.id)) applySession(s);
+      }
+    });
+  }
+
+  /* =========================================================
+     데이터 계층 (컬럼명 방어 처리)
+     ========================================================= */
+  function msgUserId(row) { return row.user_id || row.sender_id || row.author_id || row.profile_id || null; }
+  function msgBody(row) {
+    var v = row.content;
+    if (v == null) v = row.body;
+    if (v == null) v = row.text;
+    if (v == null) v = row.message;
+    return v == null ? '' : String(v);
+  }
+  function normalizeMsg(row) {
+    return {
+      id: row.id != null ? String(row.id) : ('tmp-' + Math.random().toString(36).slice(2)),
+      room_id: row.room_id || row.roomId || null,
+      user_id: msgUserId(row),
+      body: msgBody(row),
+      created_at: row.created_at || row.inserted_at || new Date().toISOString()
+    };
+  }
+
+  function loadProfile() {
+    return sb.from('profiles').select('*').eq('id', me.id).maybeSingle().then(function (r) {
+      if (r.error) return null;
+      if (r.data) {
+        var n = r.data.display_name || r.data.name || r.data.nickname;
+        if (n) {
+          me.name = n;
+          myName.textContent = n;
+          myAvatar.textContent = initial(n, me.email);
+        }
+        return r.data;
+      }
+      // 프로필 행이 없으면 만들어 둡니다(트리거가 없을 때 대비).
+      return sb.from('profiles').upsert({ id: me.id, display_name: me.name }, { onConflict: 'id' })
+        .then(function () { return null; });
+    }).catch(function () { return null; });
+  }
+
+  function loadRooms() {
+    return sb.from('room_members').select('room_id, role').eq('user_id', me.id).then(function (r) {
+      if (r.error) throw r.error;
+      var mine = r.data || [];
+      if (!mine.length) { rooms = []; return []; }
+      var ids = mine.map(function (m) { return m.room_id; });
+      return sb.from('rooms').select('*').in('id', ids).then(function (r2) {
+        if (r2.error) throw r2.error;
+        var byId = {};
+        mine.forEach(function (m) { byId[m.room_id] = m.role; });
+        rooms = (r2.data || []).map(function (rm) {
+          return { id: rm.id, name: rm.name || '이름 없는 방', role: byId[rm.id] || 'member' };
+        });
+        rooms.sort(function (a, b) {
+          if (a.name === ROOM_NAME && b.name !== ROOM_NAME) return -1;
+          if (b.name === ROOM_NAME && a.name !== ROOM_NAME) return 1;
+          return String(a.name).localeCompare(String(b.name), 'ko');
+        });
+        return rooms;
+      });
+    });
+  }
+
+  function loadMembers(roomId) {
+    return sb.from('room_members').select('*').eq('room_id', roomId).then(function (r) {
+      if (r.error) throw r.error;
+      var rows = r.data || [];
+      var ids = rows.map(function (m) { return m.user_id || m.profile_id; }).filter(Boolean);
+      if (!ids.length) { members = []; return []; }
+      return sb.from('profiles').select('*').in('id', ids).then(function (r2) {
+        var profs = (r2 && r2.data) || [];
+        profs.forEach(function (p) {
+          profiles[p.id] = p.display_name || p.name || p.nickname || '이름 없음';
+        });
+        members = rows.map(function (m) {
+          var uid = m.user_id || m.profile_id;
+          return { user_id: uid, role: m.role || 'member', name: profiles[uid] || (uid === me.id ? me.name : '이름 없음') };
+        });
+        members.sort(function (a, b) {
+          var ra = a.role === 'owner' ? 0 : 1, rb = b.role === 'owner' ? 0 : 1;
+          if (ra !== rb) return ra - rb;
+          if (a.user_id === me.id) return -1;
+          if (b.user_id === me.id) return 1;
+          return String(a.name).localeCompare(String(b.name), 'ko');
+        });
+        return members;
+      });
+    });
+  }
+
+  /* =========================================================
+     렌더링 — 사이드바
+     ========================================================= */
+  function renderRooms() {
+    roomCount.textContent = rooms.length ? String(rooms.length) : '';
+    roomList.innerHTML = '';
+    roomEmpty.classList.toggle('hidden', rooms.length > 0);
+    rooms.forEach(function (rm) {
+      var b = document.createElement('button');
+      b.className = 'room-item' + (activeRoom && activeRoom.id === rm.id ? ' on' : '');
+      b.innerHTML = '<span class="ico">' + (rm.name === ROOM_NAME ? '💬' : '🗂️') + '</span>' +
+        '<span class="txt"><b>' + esc(rm.name) + '</b><span>' +
+        (rm.role === 'owner' ? '👑 방장' : '자매') + '</span></span>';
+      b.addEventListener('click', function () { selectRoom(rm); bodyDrawer(false); });
+      roomList.appendChild(b);
+    });
+    joinRoomBtn.classList.toggle('hidden', rooms.some(function (r) { return r.name === ROOM_NAME; }));
+  }
+
+  function renderMembers() {
+    memberCount.textContent = members.length ? String(members.length) : '';
+    memberList.innerHTML = '';
+    memberEmpty.classList.toggle('hidden', members.length > 0);
+    members.forEach(function (m) {
+      var row = document.createElement('div');
+      row.className = 'member';
+      var isMe = m.user_id === me.id;
+      row.innerHTML = avatarHtml(m.name, '', 'sm', m.user_id) +
+        '<span class="txt"><b>' + esc(m.name) + (isMe ? ' <span class="badge me">나</span>' : '') + '</b>' +
+        '<span>' + (m.role === 'owner' ? '방장' : '자매') + '</span></span>' +
+        (m.role === 'owner' ? '<span class="badge">👑 방장</span>' : '');
+      memberList.appendChild(row);
+    });
+    roomSub.textContent = members.length ? '자매 ' + members.length + '명' : '자매들이 모이는 방';
+  }
+
+  /* =========================================================
+     렌더링 — 메시지
+     ========================================================= */
+  function clearMessages() {
+    messagesEl.innerHTML = '';
+    seenIds = Object.create(null);
+    lastRenderedDay = null;
+    lastAuthor = null;
+  }
+
+  function scrollToBottom(smooth) {
+    messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+  }
+
+  function appendMessage(msg, opts) {
+    opts = opts || {};
+    if (!msg || seenIds[msg.id]) return false;
+    seenIds[msg.id] = true;
+
+    var d = new Date(msg.created_at);
+    if (isNaN(d.getTime())) d = new Date();
+    var dk = dayKey(d);
+    if (dk !== lastRenderedDay) {
+      var div = document.createElement('div');
+      div.className = 'day-divider';
+      div.innerHTML = '<span>' + esc(dayLabel(d)) + '</span>';
+      messagesEl.appendChild(div);
+      lastRenderedDay = dk;
+      lastAuthor = null;
+    }
+
+    var mine = msg.user_id === me.id;
+    var name = profiles[msg.user_id] || (mine ? me.name : '자매');
+    var cont = lastAuthor === msg.user_id;
+    lastAuthor = msg.user_id;
+
+    var row = document.createElement('div');
+    row.className = 'row' + (mine ? ' mine' : '') + (cont ? ' cont' : '');
+
+    var avatarPart = '';
+    if (mine) {
+      avatarPart = '<div class="avatar sm" style="visibility:' + (cont ? 'hidden' : 'visible') + ';background:linear-gradient(140deg,' +
+        colorFor(me.id)[1] + ',' + colorFor(me.id)[0] + ')">' + esc(initial(me.name, me.email)) + '</div>';
+    } else {
+      avatarPart = cont ? '<div class="avatar sm" style="visibility:hidden"></div>' : avatarHtml(name, '', 'sm', msg.user_id);
+    }
+
+    var who = (!mine && !cont) ? '<span class="who">' + esc(name) + '</span>' : '';
+
+    row.innerHTML = avatarPart +
+      '<div class="body">' + who +
+      '<div class="line"><div class="bubble">' + linkify(esc(msg.body)) + '</div>' +
+      '<span class="stamp">' + esc(timeLabel(msg.created_at)) + '</span></div></div>';
+
+    messagesEl.appendChild(row);
+
+    if (!opts.silent) {
+      var stay = nearBottom || mine;
+      if (stay) scrollToBottom(true);
+    }
+    return true;
+  }
+
+  messagesEl.addEventListener('scroll', function () {
+    nearBottom = (messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight) < 90;
+  });
+
+  function loadMessages(roomId) {
+    clearMessages();
+    var loading = document.createElement('div');
+    loading.className = 'day-divider';
+    loading.innerHTML = '<span>불러오는 중…</span>';
+    messagesEl.appendChild(loading);
+
+    return sb.from('messages').select('*')
+      .eq('room_id', roomId)
+      .order('created_at', { ascending: false })   // 최근 300개를 가져와서 화면에서 다시 오름차순 정렬
+      .limit(300)
+      .then(function (r) {
+        if (r.error) throw r.error;
+        var rows = (r.data || []).map(normalizeMsg);
+        rows.sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+        loading.remove();
+        clearMessages();
+        if (!rows.length) {
+          messagesEl.innerHTML = '<div class="day-divider"><span>첫 인사를 건네 볼까요? 💗</span></div>';
+        }
+        rows.forEach(function (m) { appendMessage(m, { silent: true }); });
+        scrollToBottom(false);
+      })
+      .catch(function (e) {
+        loading.remove();
+        messagesEl.innerHTML = '';
+        var box = document.createElement('div');
+        box.className = 'empty-hint';
+        box.style.margin = '18px auto';
+        box.style.maxWidth = '520px';
+        box.innerHTML = '메시지를 불러오지 못했어요.<br/><b>' + esc(errText(e)) + '</b><br/>' +
+          '테이블 권한(RLS)이나 키 설정을 확인해 주세요.';
+        messagesEl.appendChild(box);
+      });
+  }
+
+  /* =========================================================
+     실시간
+     ========================================================= */
+  function subscribeRoom(roomId) {
+    if (channel) { try { sb.removeChannel(channel); } catch (e) {} channel = null; }
+    setConn('wait', '연결 중…');
+    channel = sb.channel('room:' + roomId)
+      .on('postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages', filter: 'room_id=eq.' + roomId },
+        function (payload) {
+          var msg = normalizeMsg(payload.new || {});
+          if (!profiles[msg.user_id] && msg.user_id) {
+            sb.from('profiles').select('*').eq('id', msg.user_id).maybeSingle().then(function (r) {
+              if (r.data) profiles[msg.user_id] = r.data.display_name || r.data.name || '자매';
+              appendMessage(msg);
+            }).catch(function () { appendMessage(msg); });
+          } else {
+            appendMessage(msg);
+          }
+        })
+      .subscribe(function (status) {
+        if (status === 'SUBSCRIBED') setConn('', '실시간 연결됨');
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { setConn('off', '연결 끊김 · 재시도 중'); retrySubscribe(); }
+        else if (status === 'CLOSED') setConn('off', '연결 닫힘');
+        else setConn('wait', '연결 중…');
+      });
+  }
+
+  /* =========================================================
+     방 선택 / 참여
+     ========================================================= */
+  function selectRoom(rm) {
+    activeRoom = rm;
+    try { localStorage.setItem(LS_LAST_ROOM, rm.id); } catch (e) {}
+    roomTitle.textContent = rm.name;
+    roomSub.textContent = '불러오는 중…';
+    renderRooms();
+    msgInput.disabled = false;
+    sendBtn.disabled = false;
+
+    loadMembers(rm.id).then(function () {
+      renderMembers();
+      return loadMessages(rm.id);
+    }).then(function () {
+      subscribeRoom(rm.id);
+    }).catch(function (e) {
+      roomSub.textContent = '일부 정보를 못 불러왔어요';
+      var box = document.createElement('div');
+      box.className = 'empty-hint';
+      box.style.maxWidth = '520px';
+      box.style.margin = '18px auto';
+      box.textContent = errText(e);
+      messagesEl.appendChild(box);
+    });
+  }
+
+  joinRoomBtn.addEventListener('click', function () {
+    if (!sb) return;
+    joinRoomBtn.disabled = true;
+    joinRoomBtn.textContent = '참여 중…';
+    var chain = Promise.resolve(null);
+
+    // '자매톡' 방이 있으면 그 방으로, 없으면 첫 방으로.
+    chain = sb.from('rooms').select('*').then(function (r) {
+      if (r.error) throw r.error;
+      var list = r.data || [];
+      var target = list.filter(function (x) { return x.name === ROOM_NAME; })[0] || list[0];
+      if (!target) throw new Error('방이 아직 없어요. Supabase에서 rooms에 "자매톡" 방을 만들어 주세요.');
+      return target;
+    }).then(function (room) {
+      return sb.from('room_members').insert([{ room_id: room.id, user_id: me.id, role: 'member' }])
+        .then(function (r) {
+          if (r.error && !/duplicate|unique|already/i.test(r.error.message || '')) throw r.error;
+          return room;
+        });
+    }).then(function (room) {
+      return loadRooms().then(function () {
+        var mine = rooms.filter(function (x) { return x.id === room.id; })[0];
+        renderRooms();
+        selectRoom(mine || { id: room.id, name: room.name, role: 'member' });
+      });
+    });
+
+    chain.catch(function (e) {
+      alert('방 참여에 실패했어요: ' + errText(e));
+    }).then(function () {
+      joinRoomBtn.disabled = false;
+      joinRoomBtn.textContent = '➕ 자매톡 방 참여하기';
+    });
+  });
+
+  /* =========================================================
+     메시지 전송
+     ========================================================= */
+  function autoGrow() {
+    msgInput.style.height = 'auto';
+    msgInput.style.height = Math.min(msgInput.scrollHeight, 132) + 'px';
+    $('charHint').textContent = msgInput.value.length ? msgInput.value.length + '자' : '';
+  }
+  msgInput.addEventListener('input', autoGrow);
+
+  msgInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+  sendBtn.addEventListener('click', sendMessage);
+
+  var sending = false;
+  function sendMessage() {
+    if (!sb || !activeRoom || sending) return;
+    var text = msgInput.value.replace(/\s+$/, '');
+    if (!text.trim()) return;
+
+    sending = true;
+    sendBtn.disabled = true;
+    // 스키마 확인 결과: messages(sender_id, content, room_id, created_at)
+    var payload = { room_id: activeRoom.id, sender_id: me.id, content: text };
+
+    function attempt(p) {
+      return sb.from('messages').insert([p]).select().then(function (r) {
+        if (r.error) throw r.error;
+        var row = (r.data && r.data[0]) ? r.data[0] : null;
+        if (row) {
+          var msg = normalizeMsg(row);
+          if (msg.room_id == null) msg.room_id = activeRoom.id;
+          if (!msg.user_id) msg.user_id = me.id;
+          appendMessage(msg);   // 실시간이 먼저 와도 중복은 걸러집니다.
+        }
+        msgInput.value = '';
+        autoGrow();
+        return true;
+      });
+    }
+
+    attempt(payload).catch(function (err) {
+      var m = (err && err.message) || '';
+      // 다른 스키마(sender_id 대신 user_id, content 대신 body)일 때 한 번 더 시도.
+      if (/sender_id/i.test(m) && /column|does not exist|schema/i.test(m)) {
+        return attempt({ room_id: activeRoom.id, user_id: me.id, content: text });
+      }
+      if (/content/i.test(m) && /column|does not exist|schema/i.test(m)) {
+        return attempt({ room_id: activeRoom.id, sender_id: me.id, body: text });
+      }
+      throw err;
+    }).catch(function (err) {
+      showAlert(authAlert, '전송 실패: ' + esc(errText(err)));
+      var box = document.createElement('div');
+      box.className = 'empty-hint';
+      box.style.maxWidth = '520px';
+      box.style.margin = '6px auto 0';
+      box.innerHTML = '메시지를 보내지 못했어요 · <b>' + esc(errText(err)) + '</b>';
+      messagesEl.appendChild(box);
+      scrollToBottom(true);
+    }).then(function () {
+      sending = false;
+      sendBtn.disabled = false;
+      msgInput.focus();
+    });
+  }
+
+  /* =========================================================
+     닉네임 변경
+     ========================================================= */
+  function openNameModal() {
+    $('newName').value = me.name || '';
+    showAlert($('nameAlert'), '');
+    nameModal.classList.remove('hidden');
+    setTimeout(function () { $('newName').focus(); }, 60);
+  }
+  $('editNameBtn').addEventListener('click', openNameModal);
+  $('nameCancelBtn').addEventListener('click', function () { nameModal.classList.add('hidden'); });
+
+  $('nameSaveBtn').addEventListener('click', function () {
+    var v = $('newName').value.trim();
+    if (!v) { showAlert($('nameAlert'), '이름을 입력해 주세요.'); return; }
+    var btn = $('nameSaveBtn');
+    btn.disabled = true; btn.textContent = '저장 중…';
+    sb.from('profiles').upsert({ id: me.id, display_name: v }, { onConflict: 'id' })
+      .then(function (r) {
+        if (r.error) throw r.error;
+        me.name = v;
+        myName.textContent = v;
+        myAvatar.textContent = initial(v, me.email);
+        profiles[me.id] = v;
+        if (members.length) { renderMembers(); }
+        nameModal.classList.add('hidden');
+        sb.auth.updateUser({ data: { display_name: v } }).catch(function () {});
+      })
+      .catch(function (e) { showAlert($('nameAlert'), esc(errText(e))); })
+      .then(function () { btn.disabled = false; btn.textContent = '저장'; });
+  });
+
+  /* =========================================================
+     연결 설정 모달
+     ========================================================= */
+  function openSettings() {
+    $('cfgUrl').value = cfg.url;
+    $('cfgKey').value = cfg.key;
+    showAlert($('settingsAlert'), '');
+    settingsModal.classList.remove('hidden');
+  }
+  $('openSettingsBtn').addEventListener('click', openSettings);
+  $('settingsBtn2').addEventListener('click', openSettings);
+  $('cfgCancelBtn').addEventListener('click', function () { settingsModal.classList.add('hidden'); });
+  $('cfgResetBtn').addEventListener('click', function () {
+    $('cfgUrl').value = DEFAULT_URL;
+    $('cfgKey').value = DEFAULT_KEY;
+  });
+  $('cfgSaveBtn').addEventListener('click', function () {
+    var u = $('cfgUrl').value.trim().replace(/\/+$/, '');
+    var k = $('cfgKey').value.trim();
+    if (!/^https?:\/\//.test(u) || !k) { showAlert($('settingsAlert'), '주소와 키를 모두 확인해 주세요.'); return; }
+    saveCfg(u, k);
+    location.reload();
+  });
+
+  /* =========================================================
+     모바일 드로어
+     ========================================================= */
+  function bodyDrawer(open) { document.body.classList.toggle('drawer-open', !!open); }
+  $('openDrawerBtn').addEventListener('click', function () { bodyDrawer(true); });
+  $('closeDrawerBtn').addEventListener('click', function () { bodyDrawer(false); });
+  $('drawerBackdrop').addEventListener('click', function () { bodyDrawer(false); });
+
+  /* =========================================================
+     작은 화면용 문구 / 재연결
+     ========================================================= */
+  function syncPlaceholder() {
+    msgInput.placeholder = window.innerWidth <= 780
+      ? '메시지를 입력하세요'
+      : '자매들에게 한마디… (Enter 전송 / Shift+Enter 줄바꿈)';
+  }
+  window.addEventListener('resize', syncPlaceholder);
+  syncPlaceholder();
+
+  var retryTimer = null;
+  function retrySubscribe() {
+    if (retryTimer || !activeRoom || previewMode) return;
+    retryTimer = setTimeout(function () {
+      retryTimer = null;
+      if (activeRoom && document.visibilityState === 'visible') subscribeRoom(activeRoom.id);
+    }, 5000);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && activeRoom && !previewMode) {
+      if (!channel || channel.state === 'closed' || channel.state === 'errored') subscribeRoom(activeRoom.id);
+    }
+  });
+
+  /* =========================================================
+     부트스트랩
+     ========================================================= */
+  function boot() {
+    loadProfile()
+      .then(function () { return loadRooms(); })
+      .then(function (list) {
+        renderRooms();
+        if (!list.length) {
+          memberEmpty.classList.remove('hidden');
+          roomSub.textContent = '아직 방에 들어가지 않았어요';
+          msgInput.disabled = true; sendBtn.disabled = true;
+          messagesEl.innerHTML = '<div class="day-divider"><span>왼쪽에서 자매톡 방에 참여해 주세요 💗</span></div>';
+          return;
+        }
+        var last = null;
+        try { last = localStorage.getItem(LS_LAST_ROOM); } catch (e) {}
+        var pick = list.filter(function (r) { return r.name === ROOM_NAME; })[0]
+          || list.filter(function (r) { return r.id === last; })[0]
+          || list[0];
+        selectRoom(pick);
+      })
+      .catch(function (e) {
+        var box = document.createElement('div');
+        box.className = 'empty-hint';
+        box.style.maxWidth = '520px';
+        box.style.margin = '20px auto';
+        box.innerHTML = '데이터를 불러오지 못했어요.<br/><b>' + esc(errText(e)) + '</b>';
+        messagesEl.appendChild(box);
+        setConn('off', '연결 실패');
+      });
+  }
+
+  /* =========================================================
+     시작
+     ========================================================= */
+  function start() {
+    setAuthMode('login');
+    $('authConn').textContent = '연결: ' + cfg.url.replace(/^https?:\/\//, '');
+    if (!initClient()) return;
+    watchAuth();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+
+  // #preview 로 열면 로그인 없이 화면 모양만 볼 수 있어요.
+  if (location.hash === '#preview') {
+    setTimeout(function () { if (window.__jamatalk && window.__jamatalk.preview) window.__jamatalk.preview(); }, 120);
+  }
+
+  // 테스트/미리보기용 최소 훅
+  window.__jamatalk = {
+    version: 1,
+    cfg: function () { return { url: cfg.url, key: cfg.key }; },
+    // 로그인 없이 화면 모양만 확인하는 미리보기 (네트워크 요청 없음)
+    preview: function () {
+      previewMode = true;
+      me = { id: 'me-0001', email: 'tea100a@gmail.com', name: '쪼코파이' };
+      authScreen.classList.add('hidden');
+      appScreen.classList.remove('hidden');
+      myAvatar.style.background = 'linear-gradient(140deg,' + colorFor(me.id)[1] + ',' + colorFor(me.id)[0] + ')';
+      myAvatar.textContent = '쪼';
+      myName.textContent = me.name;
+      myEmail.textContent = me.email;
+      rooms = [{ id: 'room-1', name: ROOM_NAME, role: 'member' }];
+      activeRoom = rooms[0];
+      profiles = { 'u-2': '애플파이', 'u-3': '도담파이', 'u-4': '호두파이', 'u-1': '오빠' };
+      members = [
+        { user_id: 'u-1', role: 'owner', name: '오빠' },
+        { user_id: me.id, role: 'member', name: me.name },
+        { user_id: 'u-2', role: 'member', name: '애플파이' },
+        { user_id: 'u-3', role: 'member', name: '도담파이' },
+        { user_id: 'u-4', role: 'member', name: '호두파이' }
+      ];
+      renderRooms();
+      renderMembers();
+      roomTitle.textContent = ROOM_NAME;
+      clearMessages();
+      var base = Date.now() - 1000 * 60 * 47;
+      var demo = [
+        ['u-1', '자매들아~ 오늘 자매톡 개설했다 💗', base],
+        ['u-1', '이제 여기서 다 같이 수다 떨자', base + 40000],
+        ['u-4', '우와! 드디어 우리끼리 방이 생겼네요 🥳', base + 120000],
+        ['u-2', '호두야 반가워~ 언니가 방장님 모시고 올게', base + 200000],
+        ['u-3', '저는 이모티콘 담당할게요 😆', base + 260000],
+        [me.id, '좋아좋아! 실시간으로 바로바로 뜨는지 테스트해 볼게', base + 320000],
+        [me.id, '메시지 보내면 새로고침 없이 짠 하고 나타나 ✨', base + 330000],
+        ['u-1', '오~ 진짜 되네. 우리 딸들 최고 👍', base + 420000],
+        ['u-4', '오빠 오늘 저녁은 뭐 드세요?', base + 480000],
+        [me.id, '오빠, 자매톡 잘 되면 폰에도 링크 걸어 드릴게요!', base + 520000]
+      ];
+      demo.forEach(function (d, i) {
+        appendMessage({ id: 'demo-' + i, user_id: d[0], body: d[1], created_at: new Date(d[2]).toISOString() }, { silent: true });
+      });
+      scrollToBottom(false);
+      setConn('', '실시간 연결됨');
+      msgInput.disabled = false;
+      sendBtn.disabled = false;
+    },
+    state: function () {
+      return {
+        signedIn: !!session,
+        rooms: rooms.length,
+        activeRoom: activeRoom ? activeRoom.name : null,
+        members: members.length,
+        messages: messagesEl ? messagesEl.querySelectorAll('.row').length : 0
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>
