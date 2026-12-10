@@ -235,6 +235,7 @@
   .flash.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
   /* ---------- 사진 ---------- */
+  .file-input{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
   .row .body.photo{max-width:min(80%,430px)}
   .bubble.photo-bubble{padding:6px;background:#fff}
   .row.mine .bubble.photo-bubble{background:linear-gradient(135deg,#ffa2c6,#f4699b)}
@@ -514,7 +515,7 @@
         <textarea id="msgInput" rows="1" placeholder="자매들에게 한마디… (Enter 전송 / Shift+Enter 줄바꿈)" disabled></textarea>
         <button id="sendBtn" title="전송" aria-label="전송" disabled>➤</button>
       </div>
-      <input id="photoInput" type="file" accept="image/*" class="hidden" />
+      <input id="photoInput" type="file" accept="image/*" class="file-input" />
       <div class="composer-hint"><span>Enter 전송 · Shift+Enter 줄바꿈 · 📷 사진</span><span id="charHint"></span></div>
     </div>
   </main>
