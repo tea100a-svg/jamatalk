@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>
+  /* 큰 글씨 모드: 첫 화면부터 바로 적용 (깜빡임 방지) */
+  (function(){try{var v=localStorage.getItem('jamatalk.fz.v1');if(v==='lg'||v==='xl')document.documentElement.setAttribute('data-fz',v);}catch(e){}})();
+</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#ffe9f1" />
@@ -30,7 +34,11 @@
     --r-md:16px;
     --r-sm:12px;
     --sidebar-w:318px;
+    --fz:1;    /* 큰 글씨 모드 배율 */
+    --tap:1;   /* 버튼 터치 영역 배율 */
   }
+  html[data-fz="lg"]{--fz:1.18;--tap:1.14}
+  html[data-fz="xl"]{--fz:1.42;--tap:1.3}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{
@@ -205,13 +213,72 @@
   .status.off .dot{background:var(--bad);box-shadow:0 0 0 3px rgba(228,102,122,.16)}
   .mobile-only{display:none}
 
+  /* ---------- 큰 글씨 모드 버튼 ---------- */
+  .fz-btn{
+    display:inline-flex;align-items:center;gap:6px;flex:none;height:36px;padding:0 11px 0 9px;
+    border-radius:999px;border:1px solid #ffd6e5;background:#fff;color:var(--pink-600);
+    font-weight:800;font-size:12px;box-shadow:var(--shadow-sm);transition:.16s ease;
+  }
+  .fz-btn:hover{background:var(--pink-50)}
+  .fz-btn:active{transform:scale(.96)}
+  .fz-btn .ga{font-size:16px;font-weight:900;line-height:1}
+  html[data-fz="lg"] .fz-btn .ga{font-size:19px}
+  html[data-fz="xl"] .fz-btn .ga{font-size:22px}
+  .fz-btn .fz-lbl{white-space:nowrap}
+
+  .flash{
+    position:fixed;left:50%;top:calc(78px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-10px);
+    background:rgba(74,55,66,.93);color:#fff;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:.2s ease;z-index:95;white-space:nowrap;max-width:90vw;
+    overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 26px rgba(74,55,66,.28);
+  }
+  .flash.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- 사진 ---------- */
+  .row .body.photo{max-width:min(80%,430px)}
+  .bubble.photo-bubble{padding:6px;background:#fff}
+  .row.mine .bubble.photo-bubble{background:linear-gradient(135deg,#ffa2c6,#f4699b)}
+  .bubble.photo-bubble img.photo{
+    display:block;width:100%;height:auto;max-height:min(72vh,560px);object-fit:contain;
+    border-radius:12px;cursor:zoom-in;background:#f7e6ee;
+  }
+  .bubble.photo-bubble .photo-cap{padding:8px 8px 4px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+  .photo-preview{
+    display:flex;align-items:center;gap:10px;margin-bottom:9px;padding:8px 10px;border-radius:14px;
+    background:#fff6fa;border:1px solid #ffdcea;box-shadow:var(--shadow-sm);
+  }
+  .photo-preview img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid #ffe4ee;flex:none}
+  .photo-preview .pp-meta{flex:1;min-width:0;font-size:12.5px;line-height:1.45;color:var(--ink-soft)}
+  .photo-preview .pp-meta b{display:block;font-size:13px;color:var(--ink)}
+
+  /* ---------- 사진 크게 보기 ---------- */
+  .lightbox{
+    position:fixed;inset:0;z-index:90;background:rgba(22,14,19,.97);
+    display:grid;place-items:center;
+    padding:calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
+  }
+  .lightbox img{
+    max-width:min(100%,1200px);max-height:100%;width:auto;height:auto;object-fit:contain;
+    border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);
+  }
+  .lb-close{
+    position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;
+    width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.94);color:#4a3742;
+    font-size:20px;font-weight:800;display:grid;place-items:center;box-shadow:var(--shadow-md);z-index:2;
+  }
+  .lb-cap{
+    position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));
+    text-align:center;color:#fff;font-size:14px;line-height:1.5;padding:0 22px;
+    text-shadow:0 1px 8px rgba(0,0,0,.7);white-space:pre-wrap;
+  }
+
   .messages{
     flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:18px 22px 8px;
     display:flex;flex-direction:column;gap:2px;scroll-behavior:smooth;
   }
   .day-divider{display:flex;justify-content:center;margin:12px 0}
   .day-divider span{
-    font-size:11.5px;font-weight:700;color:#a98e9b;background:rgba(255,255,255,.9);
+    font-size:calc(11.5px * var(--fz));font-weight:700;color:#a98e9b;background:rgba(255,255,255,.9);
     border:1px solid var(--line);padding:5px 13px;border-radius:999px;box-shadow:var(--shadow-sm);
   }
   .row{display:flex;gap:8px;margin:3px 0;align-items:flex-end;max-width:100%}
@@ -219,11 +286,12 @@
   .row.mine{flex-direction:row-reverse}
   .row .body{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:min(72%,620px)}
   .row.mine .body{align-items:flex-end}
-  .row .who{font-size:11.5px;font-weight:700;color:var(--ink-soft);margin-left:2px}
+  .row .who{font-size:calc(11.5px * var(--fz));font-weight:700;color:var(--ink-soft);margin-left:2px;overflow-wrap:anywhere}
   .row .line{display:flex;align-items:flex-end;gap:7px;min-width:0;max-width:100%}
   .row.mine .line{flex-direction:row-reverse}
   .bubble{
-    padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.55;
+    padding:calc(10px * var(--tap)) calc(14px * var(--tap));border-radius:16px;
+    font-size:calc(14.5px * var(--fz));line-height:1.55;
     white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
     background:#fff;border:1px solid #ffe4ee;box-shadow:var(--shadow-sm);color:#40303a;
   }
@@ -236,7 +304,7 @@
   .row.mine.cont .bubble{border-top-right-radius:16px}
   .bubble a{color:inherit;text-decoration:underline;text-underline-offset:2px}
   .row:not(.mine) .bubble a{color:var(--pink-600)}
-  .stamp{font-size:10.5px;color:#bdaab4;white-space:nowrap;padding-bottom:2px}
+  .stamp{font-size:calc(10.5px * var(--fz));color:#bdaab4;white-space:nowrap;padding-bottom:2px}
   .spacer{flex:1}
 
   .composer{
@@ -250,14 +318,22 @@
   .composer-inner:focus-within{border-color:var(--pink-300);box-shadow:0 0 0 4px rgba(255,168,200,.18)}
   #msgInput{
     flex:1;min-width:0;border:0;outline:none;resize:none;background:transparent;
-    font-size:15px;line-height:1.5;max-height:132px;padding:8px 0;
+    font-size:calc(15px * var(--fz));line-height:1.5;max-height:calc(132px * var(--fz));padding:8px 0;
   }
   #msgInput::placeholder{color:#c8b6c0}
   #sendBtn{
-    width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;
-    background:linear-gradient(135deg,#ff9ec4,#f4699b);color:#fff;font-size:17px;
+    width:calc(42px * var(--tap));height:calc(42px * var(--tap));border-radius:50%;display:grid;place-items:center;flex:none;
+    background:linear-gradient(135deg,#ff9ec4,#f4699b);color:#fff;font-size:calc(17px * var(--fz));
     box-shadow:0 8px 18px rgba(244,105,155,.34);transition:.16s ease;
   }
+  #photoBtn{
+    width:calc(42px * var(--tap));height:calc(42px * var(--tap));border-radius:50%;display:grid;place-items:center;flex:none;
+    background:#fff;border:1.5px solid #ffdcea;font-size:calc(18px * var(--fz));line-height:1;
+    transition:.16s ease;
+  }
+  #photoBtn:hover{background:var(--pink-50)}
+  #photoBtn:active{transform:scale(.94)}
+  #photoBtn:disabled{opacity:.45;cursor:not-allowed;transform:none}
   #sendBtn:hover{filter:brightness(1.04)}
   #sendBtn:active{transform:scale(.94)}
   #sendBtn:disabled{opacity:.45;box-shadow:none}
@@ -308,11 +384,11 @@
     .chat-head .title span{font-size:11px}
     .messages{padding:14px 12px 6px}
     .row .body{max-width:84%}
-    .bubble{font-size:14px;padding:9px 13px}
+    .bubble{font-size:calc(14px * var(--fz));padding:calc(9px * var(--tap)) calc(13px * var(--tap))}
     .composer{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
     .composer-inner{padding:6px 6px 6px 14px;border-radius:18px}
-    #msgInput{font-size:15px}
-    #sendBtn{width:40px;height:40px}
+    #msgInput{font-size:calc(15px * var(--fz))}
+    #sendBtn,#photoBtn{width:calc(40px * var(--tap));height:calc(40px * var(--tap))}
     .composer-hint{display:none}
     .status{padding:5px 8px;font-size:10.5px}
     .status span.lbl{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -420,16 +496,26 @@
         <span id="roomSub">자매들이 모이는 방</span>
       </div>
       <div class="status wait" id="connStatus"><span class="dot"></span><span class="lbl">연결 중…</span></div>
+      <button class="fz-btn" id="fzBtn" type="button" title="글자 크기: 보통" aria-label="글자 크기: 보통 글씨">
+        <span class="ga" aria-hidden="true">가</span><span class="fz-lbl" id="fzLabel">보통</span>
+      </button>
     </header>
 
     <div class="messages" id="messages"></div>
 
     <div class="composer">
+      <div class="photo-preview hidden" id="photoPreview">
+        <img id="ppImg" alt="보낼 사진 미리보기" />
+        <div class="pp-meta"><b id="ppTitle">사진 준비 중…</b><span id="ppSize"></span></div>
+        <button class="icon-btn" id="ppCancel" type="button" title="사진 빼기" aria-label="사진 빼기">✕</button>
+      </div>
       <div class="composer-inner">
+        <button id="photoBtn" type="button" title="사진 보내기" aria-label="사진 보내기" disabled>📷</button>
         <textarea id="msgInput" rows="1" placeholder="자매들에게 한마디… (Enter 전송 / Shift+Enter 줄바꿈)" disabled></textarea>
         <button id="sendBtn" title="전송" aria-label="전송" disabled>➤</button>
       </div>
-      <div class="composer-hint"><span>Enter 전송 · Shift+Enter 줄바꿈</span><span id="charHint"></span></div>
+      <input id="photoInput" type="file" accept="image/*" class="hidden" />
+      <div class="composer-hint"><span>Enter 전송 · Shift+Enter 줄바꿈 · 📷 사진</span><span id="charHint"></span></div>
     </div>
   </main>
 </section>
@@ -475,6 +561,14 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"
         onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';document.head.appendChild(s);"></script>
+
+<!-- ================= 사진 크게 보기 ================= -->
+<div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button class="lb-close" id="lbClose" type="button" title="닫기" aria-label="닫기">✕</button>
+  <img id="lbImg" alt="사진 크게 보기" />
+  <div class="lb-cap hidden" id="lbCap"></div>
+</div>
+<div class="flash" id="flash" role="status" aria-live="polite"></div>
 <script>
 (function () {
   'use strict';
@@ -518,6 +612,11 @@
   var messagesEl = $('messages'), msgInput = $('msgInput'), sendBtn = $('sendBtn');
   var joinRoomBtn = $('joinRoomBtn');
   var settingsModal = $('settingsModal'), nameModal = $('nameModal');
+  var photoBtn = $('photoBtn'), photoInput = $('photoInput');
+  var photoPreview = $('photoPreview'), ppImg = $('ppImg'), ppTitle = $('ppTitle'), ppSize = $('ppSize'), ppCancel = $('ppCancel');
+  var lightbox = $('lightbox'), lbImg = $('lbImg'), lbCap = $('lbCap'), lbClose = $('lbClose');
+  var flashEl = $('flash');
+  var fzBtn = $('fzBtn'), fzLabel = $('fzLabel');
 
   /* =========================================================
      상태
@@ -537,6 +636,9 @@
   var authMode = 'login';
   var bootError = '';
   var previewMode = false;
+  var sending = false;
+  var pendingPhoto = null;   // {data, bytes, w, h}
+  var photoBusy = false;
 
   /* =========================================================
      유틸
@@ -610,6 +712,216 @@
     if (/Invalid login credentials/i.test(m)) return '이메일이나 비밀번호가 맞지 않아요. (처음이면 회원가입 탭에서 만들어 주세요)';
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '네트워크에 연결하지 못했어요. 인터넷 상태를 확인해 주세요.';
     return m;
+  }
+
+  /* =========================================================
+     큰 글씨 모드 (노안 배려) — 선택은 localStorage에 저장돼요
+     ========================================================= */
+  var FZ_KEY = 'jamatalk.fz.v1';
+  var FZ_LEVELS = [
+    { id: 'md', label: '보통', aria: '보통 글씨' },
+    { id: 'lg', label: '크게', aria: '큰 글씨' },
+    { id: 'xl', label: '왕크게', aria: '왕큰 글씨' }
+  ];
+  var fzIndex = 0;
+  var flashTimer = null;
+
+  function flash(msg) {
+    if (!flashEl || !msg) return;
+    flashEl.textContent = msg;
+    flashEl.classList.add('on');
+    if (flashTimer) clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { flashEl.classList.remove('on'); }, 1700);
+  }
+
+  function applyFz(id, announce) {
+    var i = 0;
+    for (var k = 0; k < FZ_LEVELS.length; k++) if (FZ_LEVELS[k].id === id) i = k;
+    fzIndex = i;
+    if (id === 'md') document.documentElement.removeAttribute('data-fz');
+    else document.documentElement.setAttribute('data-fz', id);
+    try { localStorage.setItem(FZ_KEY, id); } catch (e) {}
+    if (fzBtn) {
+      fzBtn.setAttribute('aria-label', '글자 크기: ' + FZ_LEVELS[i].aria +
+        ' (누르면 ' + FZ_LEVELS[(i + 1) % FZ_LEVELS.length].label + '으로)');
+      fzBtn.title = '글자 크기: ' + FZ_LEVELS[i].label;
+    }
+    if (fzLabel) fzLabel.textContent = FZ_LEVELS[i].label;
+    if (typeof autoGrow === 'function') autoGrow();
+    if (announce) {
+      flash('글자 크기 · ' + FZ_LEVELS[i].label);
+      if (nearBottom) scrollToBottom(false);
+    }
+  }
+
+  function initFz() {
+    var saved = 'md';
+    try { saved = localStorage.getItem(FZ_KEY) || document.documentElement.getAttribute('data-fz') || 'md'; } catch (e) {}
+    applyFz(saved === 'lg' || saved === 'xl' ? saved : 'md', false);
+  }
+
+  if (fzBtn) fzBtn.addEventListener('click', function () {
+    applyFz(FZ_LEVELS[(fzIndex + 1) % FZ_LEVELS.length].id, true);
+  });
+
+  /* =========================================================
+     사진 — 긴 변 900px, JPEG 0.75, 150KB 이하로 줄여
+              messages.content에 [IMAGE]data:image/jpeg;base64,... 로 저장
+     ========================================================= */
+  var PHOTO_MARK = '[IMAGE]';
+  var PHOTO_MAX_EDGE = 900;
+  var PHOTO_MAX_BYTES = 150 * 1024;
+  var PHOTO_MAX_CONTENT = 320000;
+
+  function photoUrlOk(u) {
+    return /^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(String(u || ''));
+  }
+  function parseContent(body) {
+    var s = String(body == null ? '' : body);
+    var i = s.indexOf(PHOTO_MARK);
+    if (i < 0) return { text: s, photo: '' };
+    var photo = s.slice(i + PHOTO_MARK.length).trim();
+    if (!photoUrlOk(photo)) return { text: s, photo: '' };   // 형식이 아니면 예전처럼 글자로
+    return { text: s.slice(0, i).replace(/\s+$/, ''), photo: photo };
+  }
+  function makeContent(text, photo) {
+    var t = String(text == null ? '' : text).replace(/\s+$/, '');
+    if (!photo) return t;
+    return (t ? t + '\n' : '') + PHOTO_MARK + photo.data;
+  }
+  function bytesOfDataUrl(d) {
+    var i = String(d).indexOf(',') + 1;
+    return Math.floor((String(d).length - i) * 0.75);
+  }
+  function kbText(bytes) { return Math.max(1, Math.round(bytes / 1024)) + 'KB'; }
+
+  function compressPhoto(img) {
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    if (!w || !h) throw new Error('사진 크기를 알 수 없어요.');
+    var scale = Math.min(1, PHOTO_MAX_EDGE / Math.max(w, h));
+    var q = 0.75;
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+    var data = '';
+    for (var n = 0; n < 9; n++) {
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      data = canvas.toDataURL('image/jpeg', q);
+      if (bytesOfDataUrl(data) <= PHOTO_MAX_BYTES) break;
+      if (q > 0.55) q = Math.max(0.55, q - 0.06);
+      else scale *= 0.85;
+    }
+    return { data: data, bytes: bytesOfDataUrl(data), w: canvas.width, h: canvas.height };
+  }
+
+  function readPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type || '')) return reject(new Error('사진 파일이 아니에요.'));
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try { URL.revokeObjectURL(url); resolve(compressPhoto(img)); }
+        catch (e) { reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('사진을 열지 못했어요.')); };
+      img.src = url;
+    });
+  }
+
+  function syncComposer() {
+    var on = !!msgInput && !msgInput.disabled && !!activeRoom;
+    var busy = sending || photoBusy;
+    if (photoBtn) photoBtn.disabled = !on || busy;
+    if (sendBtn) sendBtn.disabled = !on || busy;
+  }
+
+  function showPhotoPreview(p) {
+    if (!photoPreview) return;
+    ppImg.src = p.data;
+    ppTitle.textContent = '사진 준비됨';
+    ppSize.textContent = kbText(p.bytes) + ' · ' + p.w + '×' + p.h;
+    photoPreview.classList.remove('hidden');
+  }
+  function clearPhotoPreview() {
+    pendingPhoto = null;
+    if (photoPreview) photoPreview.classList.add('hidden');
+    if (ppImg) ppImg.removeAttribute('src');
+  }
+
+  if (photoBtn) photoBtn.addEventListener('click', function () {
+    if (photoBtn.disabled || !photoInput) return;
+    photoInput.click();
+  });
+  if (photoInput) photoInput.addEventListener('change', function () {
+    var file = photoInput.files && photoInput.files[0];
+    photoInput.value = '';   // 같은 사진을 다시 고를 수 있게
+    if (!file) return;
+    if (file.size > 20 * 1024 * 1024) { flash('사진이 너무 커요 (20MB 이하로 골라 주세요)'); return; }
+    photoBusy = true;
+    syncComposer();
+    ppTitle.textContent = '사진 준비 중…';
+    ppSize.textContent = kbText(file.size) + ' 원본';
+    ppImg.removeAttribute('src');
+    photoPreview.classList.remove('hidden');
+    readPhoto(file).then(function (p) {
+      pendingPhoto = p;
+      photoBusy = false;
+      showPhotoPreview(p);
+      syncComposer();
+      if (msgInput && !msgInput.disabled) msgInput.focus();
+    }).catch(function (e) {
+      photoBusy = false;
+      clearPhotoPreview();
+      syncComposer();
+      flash((e && e.message) || '사진을 준비하지 못했어요.');
+    });
+  });
+  if (ppCancel) ppCancel.addEventListener('click', function () { clearPhotoPreview(); syncComposer(); });
+
+  function openLightbox(src, cap) {
+    if (!lightbox || !src) return;
+    lbImg.src = src;
+    if (lbCap) { lbCap.textContent = cap || ''; lbCap.classList.toggle('hidden', !cap); }
+    lightbox.classList.remove('hidden');
+    if (lbClose) lbClose.focus();
+  }
+  function closeLightbox() {
+    if (!lightbox || lightbox.classList.contains('hidden')) return;
+    lightbox.classList.add('hidden');
+    lbImg.removeAttribute('src');
+    if (lbCap) { lbCap.textContent = ''; lbCap.classList.add('hidden'); }
+  }
+  if (lbClose) lbClose.addEventListener('click', closeLightbox);
+  if (lightbox) lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
+
+  function renderBubble(bubble, body) {
+    var p = parseContent(body);
+    if (!p.photo) {
+      bubble.innerHTML = linkify(esc(p.text));
+      return p;
+    }
+    bubble.classList.add('photo-bubble');
+    var img = document.createElement('img');
+    img.className = 'photo';
+    img.alt = '사진';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.src = p.photo;
+    bubble.appendChild(img);
+    if (p.text) {
+      var cap = document.createElement('div');
+      cap.className = 'photo-cap';
+      cap.innerHTML = linkify(esc(p.text));
+      bubble.appendChild(cap);
+    }
+    img.addEventListener('load', function () {
+      if (nearBottom) messagesEl.scrollTop = messagesEl.scrollHeight;
+    });
+    return p;
   }
 
   /* =========================================================
@@ -907,8 +1219,11 @@
 
     row.innerHTML = avatarPart +
       '<div class="body">' + who +
-      '<div class="line"><div class="bubble">' + linkify(esc(msg.body)) + '</div>' +
+      '<div class="line"><div class="bubble"></div>' +
       '<span class="stamp">' + esc(timeLabel(msg.created_at)) + '</span></div></div>';
+
+    var parsed = renderBubble(row.querySelector('.bubble'), msg.body);
+    if (parsed.photo) row.querySelector('.body').classList.add('photo');
 
     messagesEl.appendChild(row);
 
@@ -921,6 +1236,14 @@
 
   messagesEl.addEventListener('scroll', function () {
     nearBottom = (messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight) < 90;
+  });
+
+  messagesEl.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.classList.contains('photo')) {
+      var cap = t.parentNode ? t.parentNode.querySelector('.photo-cap') : null;
+      openLightbox(t.getAttribute('src'), cap ? cap.textContent : '');
+    }
   });
 
   function loadMessages(roomId) {
@@ -997,7 +1320,7 @@
     roomSub.textContent = '불러오는 중…';
     renderRooms();
     msgInput.disabled = false;
-    sendBtn.disabled = false;
+    syncComposer();
 
     loadMembers(rm.id).then(function () {
       renderMembers();
@@ -1055,7 +1378,8 @@
      ========================================================= */
   function autoGrow() {
     msgInput.style.height = 'auto';
-    msgInput.style.height = Math.min(msgInput.scrollHeight, 132) + 'px';
+    var cap = parseFloat(getComputedStyle(msgInput).maxHeight) || 132;
+    msgInput.style.height = Math.min(msgInput.scrollHeight, cap) + 'px';
     $('charHint').textContent = msgInput.value.length ? msgInput.value.length + '자' : '';
   }
   msgInput.addEventListener('input', autoGrow);
@@ -1072,12 +1396,15 @@
   function sendMessage() {
     if (!sb || !activeRoom || sending) return;
     var text = msgInput.value.replace(/\s+$/, '');
-    if (!text.trim()) return;
+    var photo = pendingPhoto;
+    if (!text.trim() && !photo) return;
+    var content = makeContent(text, photo);
+    if (content.length > PHOTO_MAX_CONTENT) { flash('사진이 너무 커요. 조금 작은 사진으로 보내 주세요.'); return; }
 
     sending = true;
-    sendBtn.disabled = true;
+    syncComposer();
     // 스키마 확인 결과: messages(sender_id, content, room_id, created_at)
-    var payload = { room_id: activeRoom.id, sender_id: me.id, content: text };
+    var payload = { room_id: activeRoom.id, sender_id: me.id, content: content };
 
     function attempt(p) {
       return sb.from('messages').insert([p]).select().then(function (r) {
@@ -1091,6 +1418,7 @@
         }
         msgInput.value = '';
         autoGrow();
+        clearPhotoPreview();
         return true;
       });
     }
@@ -1099,10 +1427,10 @@
       var m = (err && err.message) || '';
       // 다른 스키마(sender_id 대신 user_id, content 대신 body)일 때 한 번 더 시도.
       if (/sender_id/i.test(m) && /column|does not exist|schema/i.test(m)) {
-        return attempt({ room_id: activeRoom.id, user_id: me.id, content: text });
+        return attempt({ room_id: activeRoom.id, user_id: me.id, content: content });
       }
       if (/content/i.test(m) && /column|does not exist|schema/i.test(m)) {
-        return attempt({ room_id: activeRoom.id, sender_id: me.id, body: text });
+        return attempt({ room_id: activeRoom.id, sender_id: me.id, body: content });
       }
       throw err;
     }).catch(function (err) {
@@ -1116,7 +1444,7 @@
       scrollToBottom(true);
     }).then(function () {
       sending = false;
-      sendBtn.disabled = false;
+      syncComposer();
       msgInput.focus();
     });
   }
@@ -1221,7 +1549,8 @@
         if (!list.length) {
           memberEmpty.classList.remove('hidden');
           roomSub.textContent = '아직 방에 들어가지 않았어요';
-          msgInput.disabled = true; sendBtn.disabled = true;
+          msgInput.disabled = true;
+          syncComposer();
           messagesEl.innerHTML = '<div class="day-divider"><span>왼쪽에서 자매톡 방에 참여해 주세요 💗</span></div>';
           return;
         }
@@ -1247,6 +1576,7 @@
      시작
      ========================================================= */
   function start() {
+    initFz();
     setAuthMode('login');
     $('authConn').textContent = '연결: ' + cfg.url.replace(/^https?:\/\//, '');
     if (!initClient()) return;
@@ -1262,6 +1592,25 @@
   }
 
   // 테스트/미리보기용 최소 훅
+  function makeDemoPhoto() {
+    try {
+      var c = document.createElement('canvas');
+      c.width = 720; c.height = 480;
+      var g = c.getContext('2d');
+      var grd = g.createLinearGradient(0, 0, 720, 480);
+      grd.addColorStop(0, '#ffd9e7'); grd.addColorStop(1, '#ffeec6');
+      g.fillStyle = grd; g.fillRect(0, 0, 720, 480);
+      g.textAlign = 'center';
+      g.font = '800 84px Pretendard, "Apple SD Gothic Neo", sans-serif';
+      g.fillStyle = '#e0568b';
+      g.fillText('우리 자매들 💗', 360, 235);
+      g.font = '600 32px Pretendard, "Apple SD Gothic Neo", sans-serif';
+      g.fillStyle = '#b8788f';
+      g.fillText('사진은 눌러서 크게 봐요', 360, 305);
+      return c.toDataURL('image/jpeg', 0.82);
+    } catch (e) { return ''; }
+  }
+
   window.__jamatalk = {
     version: 1,
     cfg: function () { return { url: cfg.url, key: cfg.key }; },
@@ -1303,12 +1652,21 @@
         [me.id, '오빠, 자매톡 잘 되면 폰에도 링크 걸어 드릴게요!', base + 520000]
       ];
       demo.forEach(function (d, i) {
-        appendMessage({ id: 'demo-' + i, user_id: d[0], body: d[1], created_at: new Date(d[2]).toISOString() }, { silent: true });
+        var body = d[3] ? makeContent(d[1], { data: d[3] }) : d[1];
+        appendMessage({ id: 'demo-' + i, user_id: d[0], body: body, created_at: new Date(d[2]).toISOString() }, { silent: true });
       });
+      var samplePhoto = makeDemoPhoto();
+      if (samplePhoto) {
+        appendMessage({
+          id: 'demo-photo', user_id: 'u-2',
+          body: makeContent('자매들, 오늘 같이 찍은 사진이야 📷 눌러서 크게 봐!', { data: samplePhoto }),
+          created_at: new Date(base + 560000).toISOString()
+        }, { silent: true });
+      }
       scrollToBottom(false);
       setConn('', '실시간 연결됨');
       msgInput.disabled = false;
-      sendBtn.disabled = false;
+      syncComposer();
     },
     state: function () {
       return {
@@ -1316,7 +1674,10 @@
         rooms: rooms.length,
         activeRoom: activeRoom ? activeRoom.name : null,
         members: members.length,
-        messages: messagesEl ? messagesEl.querySelectorAll('.row').length : 0
+        messages: messagesEl ? messagesEl.querySelectorAll('.row').length : 0,
+        fz: FZ_LEVELS[fzIndex].id,
+        photos: messagesEl ? messagesEl.querySelectorAll('img.photo').length : 0,
+        pendingPhoto: pendingPhoto ? pendingPhoto.bytes : 0
       };
     }
   };
